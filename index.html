@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#071115" />
+  <title>RIFT//FALL — Last Signal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="world"></canvas>
+    <div class="scanlines"></div>
+    <section id="title-screen" class="screen">
+      <div class="title-top"><span class="brand-mark">R<span>//</span>F</span><span class="season">FRONTIER PROTOCOL <i>SEASON 04</i></span><span class="live"><b></b> LIVE SIMULATION</span></div>
+      <div class="title-content">
+        <p class="eyebrow">LAST SIGNAL // SOLO EXTRACTION</p>
+        <h1>RIFT<span>//</span><br>FALL</h1>
+        <p class="title-sub">THE ISLAND IS CLOSING.</p>
+        <p class="title-copy">Drop into the dead zone. Outthink the hunters.<br>Be the last signal standing.</p>
+        <button id="start-button" class="primary-button"><span>DEPLOY</span><b>↗</b></button>
+        <div class="briefing"><span class="briefing-icon">✳</span><div><strong>FIELD BRIEFING</strong><p>10 hostile operators · shrinking rift · one extraction</p></div></div>
+      </div>
+      <div class="title-bottom"><span>SECTOR 07 — THE SUNKEN FRONTIER</span><span>WASD MOVE&nbsp;&nbsp; · &nbsp;&nbsp;MOUSE AIM&nbsp;&nbsp; · &nbsp;&nbsp;Q PHASE SHIFT</span><span>BUILD 04.27.19</span></div>
+      <div class="title-decoration"><span>07</span><i></i><span>73° N</span></div>
+    </section>
+    <section id="hud" class="hud hidden" aria-live="polite">
+      <header class="topbar">
+        <div class="hud-brand"><span>R<span>//</span>F</span><small>FRONTIER<br>PROTOCOL</small></div>
+        <div class="match-info"><span class="eyebrow">LAST SIGNAL</span><strong id="phase-label">THE HUNT IS ON</strong></div>
+        <div class="zone-info"><span class="zone-icon">◉</span><div><small>RIFT COLLAPSE</small><strong id="zone-timer">02:00</strong></div></div>
+        <div class="alive-info"><span class="alive-dot"></span><div><strong id="alive-count">11</strong><small>OPERATORS</small></div></div>
+        <button id="pause-button" class="pause-button" aria-label="Pause">Ⅱ</button>
+      </header>
+      <div class="left-stack">
+        <div class="objective-card"><span class="card-label">CURRENT OBJECTIVE</span><strong id="objective">SURVIVE THE COLLAPSE</strong><div class="objective-line"><i></i></div><small id="objective-detail">Eliminate hostile operators or outlast them.</small></div>
+        <div class="feed" id="feed"><span class="feed-tag">COMMS</span><span class="feed-message">Relay synced. Good hunting.</span></div>
+      </div>
+      <div class="right-stack">
+        <div class="mini-map-frame"><div class="map-title"><span>SECTOR 07</span><span>◉ LIVE</span></div><canvas id="minimap" width="180" height="180"></canvas><div class="map-coords">GRID <span id="grid-coordinate">C-04</span></div></div>
+        <div class="kill-counter"><span>ELIMINATIONS</span><strong id="kill-count">00</strong></div>
+      </div>
+      <div class="reticle" id="reticle"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="hit-marker" id="hit-marker">✕</div>
+      <div class="damage-flash" id="damage-flash"></div>
+      <div class="interact-prompt hidden" id="interact-prompt">[ F ] <span>COLLECT SUPPLY</span></div>
+      <div class="bottom-hud">
+        <div class="vitals"><div class="vital-head"><span>VITALS</span><span id="health-text">100 / 100</span></div><div class="bar"><i id="health-bar"></i></div><div class="vital-head armor-head"><span>ARMOR</span><span id="armor-text">75 / 100</span></div><div class="bar armor-bar"><i id="armor-bar"></i></div></div>
+        <div class="weapon"><div class="weapon-meta"><span>PRIMARY / AR</span><span id="weapon-state">READY</span></div><div class="weapon-row"><div class="ammo"><strong id="ammo-current">30</strong><span>/ <i id="ammo-reserve">120</i></span></div><div class="weapon-name"><strong>VANGUARD</strong><small>MK. IV · 5.56</small></div><div class="weapon-icon">⌁</div></div></div>
+        <div class="ability-row"><button class="ability active" id="phase-ability"><kbd>Q</kbd><span class="ability-symbol">⟲</span><small>PHASE</small><i class="cooldown-overlay"></i></button><button class="ability" id="med-ability"><kbd>E</kbd><span class="ability-symbol">＋</span><small>MEDKIT <b id="med-count">2</b></small><i class="cooldown-overlay"></i></button><button class="ability" id="shield-ability"><kbd>G</kbd><span class="ability-symbol">⬡</span><small>AEGIS</small><i class="cooldown-overlay"></i></button></div>
+      </div>
+      <div class="controls-hint"><kbd>W A S D</kbd> MOVE <kbd>SHIFT</kbd> SPRINT <kbd>R</kbd> RELOAD <kbd>F</kbd> LOOT</div>
+      <div id="mobile-controls" class="mobile-controls"><div class="stick-zone" id="stick-zone"><div class="stick-base"><div class="stick-knob" id="stick-knob"></div></div></div><div class="mobile-actions"><button id="mobile-phase">⟲</button><button id="mobile-fire">FIRE</button><button id="mobile-reload">↻</button></div></div>
+    </section>
+    <section id="end-screen" class="screen hidden"><div class="end-card"><span class="eyebrow" id="end-eyebrow">SIGNAL LOST</span><h2 id="end-title">ELIMINATED</h2><p id="end-copy">The frontier remembers.</p><div class="end-stats"><div><strong id="end-kills">00</strong><span>ELIMINATIONS</span></div><div><strong id="end-time">00:00</strong><span>SURVIVAL TIME</span></div><div><strong id="end-damage">000</strong><span>DAMAGE DEALT</span></div></div><button id="replay-button" class="primary-button"><span>REDEPLOY</span><b>↗</b></button></div></section>
+    <section id="pause-screen" class="screen hidden"><div class="pause-card"><span class="eyebrow">TACTICAL PAUSE</span><h2>TAKE A BREATH.</h2><p>The rift won't wait forever.</p><button id="resume-button" class="primary-button"><span>BACK TO THE FRONT</span><b>↗</b></button><small>WASD MOVE · MOUSE AIM / FIRE · Q PHASE · E MEDKIT · G AEGIS</small></div></section>
+    <div class="toast hidden" id="toast"></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
